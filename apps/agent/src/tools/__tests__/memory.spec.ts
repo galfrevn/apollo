@@ -1,9 +1,10 @@
-import { describe, expect, it, mock } from 'bun:test';
+import { describe, expect, it, spyOn } from 'bun:test';
 
 import {
   createFakeApolloEnvironment,
   createStubDeskToolEffects,
 } from '@/configuration/testing';
+import * as memoryVector from '@/memory/vector';
 import { recallMemoryTool, rememberFactTool } from '@/tools/memory';
 import type { ToolExecutionContext } from '@/tools/types';
 
@@ -12,14 +13,6 @@ const context: ToolExecutionContext = {
   nowMilliseconds: 0,
   deviceId: 'desk-01',
 };
-
-mock.module('@/memory/vector', () => ({
-  embedTextWithOpenRouter: async () => [0.1, 0.2, 0.3],
-  queryMemoryVectors: async () => [
-    { id: 'memory-1', content: 'La reunión es el viernes', score: 0.95 },
-    { id: 'memory-empty', content: '', score: 0.5 },
-  ],
-}));
 
 describe('remember_fact', () => {
   it('persists the fact and speaks the stored content', async () => {
@@ -52,6 +45,14 @@ describe('remember_fact', () => {
 
 describe('recall_memory', () => {
   it('summarizes only matches that contain usable content', async () => {
+    using embedTextSpy = spyOn(memoryVector, 'embedTextWithOpenRouter');
+    using queryMemoryVectorsSpy = spyOn(memoryVector, 'queryMemoryVectors');
+    embedTextSpy.mockResolvedValue([0.1, 0.2, 0.3]);
+    queryMemoryVectorsSpy.mockResolvedValue([
+      { id: 'memory-1', content: 'La reunión es el viernes', score: 0.95 },
+      { id: 'memory-empty', content: '', score: 0.5 },
+    ]);
+
     const result = await recallMemoryTool.handler(
       { query: 'reunión', limit: 3 },
       context,
@@ -67,12 +68,8 @@ describe('recall_memory', () => {
   });
 
   it('returns a speakable failure when embedding fails', async () => {
-    mock.module('@/memory/vector', () => ({
-      embedTextWithOpenRouter: async () => {
-        throw new Error('embedding unavailable');
-      },
-      queryMemoryVectors: async () => [],
-    }));
+    using embedTextSpy = spyOn(memoryVector, 'embedTextWithOpenRouter');
+    embedTextSpy.mockRejectedValue(new Error('embedding unavailable'));
 
     const result = await recallMemoryTool.handler({ query: 'reunión' }, context);
 
