@@ -16,6 +16,11 @@ export function runWrangler(
     stdout: 'pipe',
     stderr: 'pipe',
   });
+  if (spawnResult.exitCode === null) {
+    throw new Error(
+      `Wrangler terminated by ${spawnResult.signalCode ?? 'an unknown signal'}`,
+    );
+  }
   return {
     exitCode: spawnResult.exitCode,
     stdout: spawnResult.stdout.toString(),
