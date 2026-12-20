@@ -104,6 +104,13 @@ export const CONNECTOR_LIST: readonly ConnectorDefinition[] = [
     description: 'Up-to-date library documentation',
     auth: 'none',
   },
+  {
+    name: 'health-vietnam',
+    label: 'Health Vietnam',
+    url: 'https://healthvietnam.com/mcp',
+    description: 'Bilingual medical guides, WHO calculators, and directory',
+    auth: 'none',
+  },
 ];
 
 export function ConnectorCatalog({
