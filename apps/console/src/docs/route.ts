@@ -86,7 +86,16 @@ export function navigateToChapterHeading(chapterSlug: string, headingText: strin
 }
 
 export function handleChapterLinkClick(
-  event: MouseEvent<HTMLAnchorElement>,
+  event: Pick<
+    MouseEvent<HTMLAnchorElement>,
+    | 'altKey'
+    | 'button'
+    | 'ctrlKey'
+    | 'defaultPrevented'
+    | 'metaKey'
+    | 'preventDefault'
+    | 'shiftKey'
+  >,
   chapterSlug: string | null,
 ): void {
   const shouldLetBrowserHandleClick =
